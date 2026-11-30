@@ -73,3 +73,20 @@ Esta vulnerabilidad demuestra por qué la seguridad por oscuridad (ocultar puert
     2.  Resolver la IP del dominio antes de hacer la petición y validar que no pertenezca a rangos de red privados (Loopback, 169.254.x.x, 10.x.x.x, 192.168.x.x).
     3.  Nunca confiar únicamente en listas negras de strings; el espacio de representaciones de una IP es demasiado amplio.
     4.  El servicio interno (puerto 5001) debería requerir autenticación (API Key o mTLS) aunque esté escuchando solo en localhost.
+
+## 7. Análisis de Severidad (CVSS v3.0)
+
+Para calificar la criticidad de esta vulnerabilidad, se aplicó el estándar CVSS v3.0, obteniendo un vector de **8.6 (Alta)**.
+
+**Vector CVSS:** `CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N`
+
+### Justificación de las métricas:
+
+*   **AV:N (Attack Vector: Network):** La vulnerabilidad es explotable de forma remota a través de internet mediante peticiones HTTP al endpoint `/check-stock`, sin necesidad de acceso físico o red local.
+*   **AC:L (Attack Complexity: Low):** No se requieren condiciones especiales para explotar el fallo. El bypass de la lista negra (usar `127.1` en lugar de `localhost`) es trivial y no requiere un timing específico ni una preparación compleja.
+*   **PR:N (Privileges Required: None):** El atacante no necesita estar autenticado en la aplicación para enviar el payload. El endpoint que procesa la URL es de acceso público.
+*   **UI:N (User Interaction: None):** El atacante interactúa directamente con el servidor vulnerable; no requiere la participación ni el engaño de un usuario legítimo.
+*   **S:C (Scope: Changed):** El impacto trasciende el componente vulnerable original (la aplicación web pública). La explotación rompe el límite de seguridad y permite interactuar con un componente interno (el servicio en el puerto 5001) que debería estar aislado.
+*   **C:H (Confidentiality: High):** Se logra el acceso a información altamente sensible que estaba protegida, incluyendo la configuración interna, el algoritmo de encriptación y una API Key crítica.
+*   **I:N (Integrity: None):** El vector explotado (un GET a `/config/security`) permite la lectura de datos, pero no se alteró ni modificó ninguna configuración en el servicio interno.
+*   **A:N (Availability: None):** La explotación no afecta la disponibilidad del sistema ni de los servicios internos.
